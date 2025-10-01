@@ -22,9 +22,10 @@ class OrderController extends Controller
     {
         $cartProducts = [];
         $totalAmount = 0;
+        $usePoint = 0;
         try {
             // 無名関数内での変更を反映させたいので参照渡し
-            DB::transaction(function () use ($request,&$cartProducts,&$totalAmount) {
+            DB::transaction(function () use ($request,&$cartProducts,&$totalAmount,&$usePoint) {
                 $user = auth()->user();
                 $cart = $user->cart;
                 $cartProducts = $cart->products;
@@ -39,14 +40,49 @@ class OrderController extends Controller
                 foreach($cartProducts as $cartProduct){
                     $totalAmount += $cartProduct->pivot->amount;
                 }
-        
+
+                // 使用するポイント
+                $usePoint = $request->input('use_point', 0);
+
+                // 残高チェック
+                if ($usePoint > $user->point) {
+                    return back()->withErrors(['ポイントが不足しています']);
+                }
+
+                // 残高から差し引き
+                $user->point -= $usePoint;
+                $user->save();
+
+                // カテゴリごとのポイント還元率
+                $rates = [
+                    'bikes'       => 0.05,   // 5%
+                    'backpacks'   => 0.04,   // 4%
+                    'shoes'       => 0.03,   // 3%
+                    'accessories' => 0.02,   // 2%
+                    'apparels'    => 0.01,   // 1%
+                ];
+
+                $totalPoint = 0;                
+
+                foreach ($cartProducts as $cartProduct) {
+                    $quantity = $cartProduct->pivot->quantity;
+                    $category = $cartProduct->category; // enumや文字列を想定
+                    $rate = $rates[$category->value];
+                    $point = floor($cartProduct->price * $rate) * $quantity; 
+                    $totalPoint += $point;
+                }
+                
+                // ユーザーにポイント加算
+                $user->point += $totalPoint;
+                $user->save();
+                
                 // カートの商品を削除
                 $cart->products()->detach();
 
                 // 注文履歴作成
                 $order = Order::create([
                     'user_id' => $user->id,
-                    'total_amount' => $totalAmount,
+                    'total_amount' => $totalAmount - $usePoint,
                 ]);
 
                 foreach($cartProducts as $cartProduct){
@@ -60,10 +96,10 @@ class OrderController extends Controller
                 }
         
                 // メールを送信
-                Mail::to($request->email)->send(new OrderNotify($cartProducts, $totalAmount, $request->address, $request->name, $request->payment_method,$request->phone_number));
+                Mail::to($request->email)->send(new OrderNotify($cartProducts, $totalAmount, $usePoint, $request->address, $request->name, $request->payment_method,$request->phone_number));
             });
     
-            return redirect()->route('order.show')->with(['cartProducts' => $cartProducts, 'totalAmount' => $totalAmount, 'message' => 'ご注文いただきありがとうございました']);
+            return redirect()->route('order.show')->with(['cartProducts' => $cartProducts, 'totalAmount' => $totalAmount, 'usePoint' => $usePoint, 'message' => 'ご注文いただきありがとうございました']);
             
         } catch (\Exception $e) {
             // エラーハンドリング

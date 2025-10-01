@@ -35,6 +35,7 @@
                 </div>
             @endforeach
             <div class="flex flex-col items-end sm:pr-5">
+                <p>現在の保有ポイント: {{ Auth::user()->point }} pt</p>
                 <strong class="sm:text-xl max-sm:text-lg">合計金額：{{ $totalAmount }}円</strong>
                 <a href="{{ route('order.form') }}" class="bg-gray-600 w-32 text-center px-4 py-2 border border-transparent rounded-md font-semibold text-white text-sm hover:bg-gray-800 transition duration-300 ease-out hover:ease-in">
                     注文手続きへ

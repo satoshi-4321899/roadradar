@@ -26,7 +26,8 @@
     @endforeach
     </ul>
     <div>
-        <p>合計金額：<strong>{{ $totalAmount }}円</strong></p>
+        <p>使用したポイント:{{ $usePoint }}円</p>
+        <p>合計金額：<strong>{{ $totalAmount - $usePoint }}円</strong></p>
         <p>お支払い方法：{{ $payment_method }}</p>
         <p>お届け先：{{ $address }}</p>
         <p>ご連絡先：{{ $phone_number }}</p>

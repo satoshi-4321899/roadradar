@@ -19,15 +19,17 @@ class OrderNotify extends Mailable
 
     public $cartProducts;
     public $totalAmount;
+    public $usePoint;
     public $address;
     public $name;
     public $payment_method;
     public $phone_number;
     
-    public function __construct($cartProducts,$totalAmount,$address,$name,$payment_method,$phone_number)
+    public function __construct($cartProducts,$totalAmount,$usePoint,$address,$name,$payment_method,$phone_number)
     {
         $this->cartProducts = $cartProducts;
         $this->totalAmount = $totalAmount;
+        $this->usePoint = $usePoint;
         $this->address = $address;
         $this->name = $name;
         $this->payment_method = $payment_method;
@@ -56,6 +58,7 @@ class OrderNotify extends Mailable
                 'address' => $this->address,
                 'name' => $this->name,
                 'totalAmount' => $this->totalAmount,
+                'usePoint' => $this->usePoint,
                 'payment_method' => $this->payment_method,
                 'phone_number' => $this->phone_number,
             ]

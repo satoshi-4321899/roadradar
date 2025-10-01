@@ -27,7 +27,12 @@
                 </div>
             @endforeach
             <div class="flex justify-end pr-5 max-sm:pr-2">
-                <strong class="text-xl max-sm:text-lg">合計金額：{{ session('totalAmount') }}円</strong>
+                <div class="flex flex-col items-end">
+                    <p class="text-red-500">今回使用したポイント: {{ session('usePoint') }} pt</p>
+                    <strong class="text-xl max-sm:text-lg">
+                        合計金額：{{ session('totalAmount') - session('usePoint') }}円
+                    </strong>
+                </div>
             </div>
         </ul>
     @endif

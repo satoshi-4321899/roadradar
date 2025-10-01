@@ -43,6 +43,11 @@
                         <option value="代金引換">代金引換</option>
                     </select>
                 </li>
+                <li class="flex flex-col mt-2 mb-3 max-sm:text-sm">
+                    <p>ご利用可能ポイント: {{ Auth::user()->point }} pt</p>
+                    <label for="use_point">今回利用するポイント</label>
+                    <input type="number" name="use_point" id="use_point" min="0" max="{{ Auth::user()->point }}" class="rounded-md max-sm:text-sm w-24">
+                </li>
                 <div class="flex justify-center mb-5">
                     <x-primary-button class="px-auto">
                         注文確定
